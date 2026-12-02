@@ -56,7 +56,7 @@ export function App() {
 
 ### 공용 서체
 
-`@pop-ui/core/styles.css`를 가져오면 CSS와 Penpot에서 동일한 이름으로 공용 서체를 선택할 수 있습니다.
+`@pop-ui/core/styles.css`를 가져오면 CSS에서 공용 서체를 이름으로 선택할 수 있습니다.
 표준 이름으로 번들 글꼴을 등록하려면 `import '@pop-ui/core/fonts.css'`를 추가합니다. 자체 글꼴을 등록한 앱은 기본 스타일만 사용하면 됩니다.
 
 `Noto Sans KR`은 400·500·600·700, `Montserrat`는 500·600·700 굵기를 제공합니다.

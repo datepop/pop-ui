@@ -1,6 +1,52 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
+import ts from 'typescript';
 import { preview } from 'vite';
-import { readCodeContract } from './check-penpot-components.mjs';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const fieldStates = JSON.parse(
+  readFileSync(new URL('../.storybook/examples/field-states.json', import.meta.url)),
+);
+
+// Public components that opt in to the common input states exercised in Storybook.
+function readFieldComponents() {
+  const entries = ['core', 'editor'].map((pkg) => resolve(root, 'packages', pkg, 'src/index.ts'));
+  const program = ts.createProgram(entries, {
+    target: ts.ScriptTarget.ESNext,
+    module: ts.ModuleKind.ESNext,
+    moduleResolution: ts.ModuleResolutionKind.Bundler,
+    jsx: ts.JsxEmit.ReactJSX,
+    strict: true,
+    skipLibCheck: true,
+    paths: { '@pop-ui/foundation': [resolve(root, 'packages/foundation/src/index.ts')] },
+  });
+  const checker = program.getTypeChecker();
+  const names = new Set();
+  for (const path of entries) {
+    const source = program.getSourceFile(path);
+    for (const symbol of checker.getExportsOfModule(checker.getSymbolAtLocation(source))) {
+      const name = symbol.getName();
+      if (
+        name.endsWith('Provider') ||
+        (!/^[A-Z]/.test(name) && !['toast', 'getMarkerHTML'].includes(name))
+      )
+        continue;
+      const [call] = checker.getTypeOfSymbolAtLocation(symbol, source).getCallSignatures();
+      if (!call) continue;
+      const propsSymbol = call.getParameters()[0];
+      const props = propsSymbol && checker.getTypeOfSymbolAtLocation(propsSymbol, source);
+      const isField = props
+        ?.getProperty('description')
+        ?.declarations?.some((d) =>
+          d.getSourceFile().fileName.endsWith('/components/shared/field.ts'),
+        );
+      if (isField && fieldStates.length) names.add(name === 'getMarkerHTML' ? 'MapMarker' : name);
+    }
+  }
+  return names;
+}
 
 async function run() {
   let server;
@@ -27,9 +73,8 @@ async function run() {
     )) {
       if (!stories.includes(entry)) throw new Error('Missing pop-ui-contract tag: ' + entry.id);
     }
-    for (const [name, { states }] of readCodeContract()) {
+    for (const name of readFieldComponents()) {
       if (
-        states.length &&
         !stories.some(
           (entry) => entry.title === 'Core/' + name && entry.tags.includes('pop-ui-field'),
         )
