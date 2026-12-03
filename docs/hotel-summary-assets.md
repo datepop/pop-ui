@@ -26,7 +26,7 @@ The first-party icon and favorite artwork retains the repository's Tenfingers li
 
 ## Fonts
 
-Import `@pop-ui/core/styles.css` to use the shared POP-UI font families. `Noto Sans KR` provides weights 400, 500, 600 and 700. `Montserrat` provides weights 500, 600 and 700. Penpot lists both families under the same names. CSS using the former `POP-UI` or `Pop UI Hotel` prefix resolves to the same font files.
+Import `@pop-ui/core/styles.css` to use the shared POP-UI font families. `Noto Sans KR` provides weights 400, 500, 600 and 700. `Montserrat` provides weights 500, 600 and 700. CSS using the former `POP-UI` or `Pop UI Hotel` prefix resolves to the same font files.
 
 The original Android TTFs are losslessly compressed into WOFF2 using fonttools 4.60.2, with `recalcBBoxes=False`, `recalcTimestamp=False` and no subsetting. The [font manifest](../packages/core/src/components/shared/fonts/manifest.json) records source/output checksums and verification: every glyph outline, glyph order, character map, and the name, hmtx, OS/2, GSUB and GPOS tables remain unchanged. Compression therefore preserves the original reserved font names. See [OFL FAQ 2.2.1](https://openfontlicense.org/ofl-faq/).
 

@@ -18,8 +18,6 @@ jobs:
           node-version: 22
       - run: corepack enable
       - run: yarn install --immutable
-      - run: yarn check:penpot
-      - run: node --test scripts/check-penpot-components.test.mjs
       - run: yarn exec vitest run
       - run: yarn build-storybook --disable-telemetry
       - run: yarn exec playwright-core install --with-deps chromium

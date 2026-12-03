@@ -24,7 +24,6 @@
     "build-storybook": "storybook build",
     "token-transform": "cd packages/foundation && yarn token-transform",
     "token-build": "cd packages/foundation && yarn token-build",
-    "token:penpot": "node scripts/export-penpot-tokens.mjs",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "lint:style": "stylelint \"packages/**/*.scss\"",
@@ -33,7 +32,6 @@
     "changeset": "changeset",
     "version-packages": "changeset version",
     "prepare": "husky || true",
-    "check:penpot": "node scripts/check-penpot-components.mjs",
     "test:stories": "node scripts/check-responsive-stories.mjs"
   },
   "devDependencies": {
