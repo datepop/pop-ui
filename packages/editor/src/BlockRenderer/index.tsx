@@ -2,6 +2,7 @@ import { ColorAqua500, IconLink, IconQuote, IllustrationMappinMint } from '@pop-
 import React, { useMemo } from 'react';
 
 import { createBlockStyles, type IBlockStyles } from '../styles/editorStyles';
+import { getLinkText } from '../utils/getLinkText';
 import { sanitizeHref } from '../utils/sanitizeHref';
 
 import type {
@@ -284,6 +285,7 @@ function renderA(
   s: IBlockStyles | null,
 ): React.ReactNode {
   const href = sanitizeHref(el.href);
+  const text = getLinkText(el.children.map((child) => child.text).join(''), el.href);
 
   if (s && !classNames.link) {
     return (
@@ -298,21 +300,21 @@ function renderA(
             rel="noopener noreferrer"
             style={{ textDecoration: 'none', flex: 1, minWidth: 0 }}
           >
-            <span style={s.cardLinkText}>{el.href}</span>
+            <span style={s.cardLinkText}>{text}</span>
           </a>
         ) : (
-          <span style={s.cardLinkText}>{el.href}</span>
+          <span style={s.cardLinkText}>{text}</span>
         )}
       </div>
     );
   }
 
   if (!href) {
-    return <span className={classNames.link}>{el.href}</span>;
+    return <span className={classNames.link}>{text}</span>;
   }
   return (
     <a href={href} target="_blank" rel="noopener noreferrer" className={classNames.link}>
-      {href}
+      {text}
     </a>
   );
 }
