@@ -89,6 +89,11 @@ describe('link card text', () => {
     expect(textInput().value).toBe('');
   });
 
+  it('treats a saved whitespace-only text as empty', () => {
+    renderEditor(link('  '));
+    expect(textInput().value).toBe('');
+  });
+
   it('saves composed text only once the composition ends', async () => {
     const saved = renderEditor(link(HREF));
 
@@ -105,6 +110,7 @@ describe('rendered link', () => {
   it.each([
     ['text', '조회수 1.1만', '조회수 1.1만'],
     ['href without text', '', HREF],
+    ['href with whitespace-only text', '  ', HREF],
   ])('shows the %s', (_, text, expected) => {
     render(<BlockRenderer content={link(text)} />);
     expect(container.querySelector('a')?.textContent).toBe(expected);

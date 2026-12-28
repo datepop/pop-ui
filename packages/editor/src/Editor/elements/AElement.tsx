@@ -4,6 +4,7 @@ import { Editor, Node, Transforms } from 'slate';
 import { ReactEditor, useSelected, useSlateStatic } from 'slate-react';
 
 import { DeleteButton } from './DeleteButton';
+import { getLinkText } from '../../utils/getLinkText';
 import { sanitizeHref } from '../../utils/sanitizeHref';
 
 import type { IAElement } from '../../types';
@@ -14,19 +15,18 @@ export const AElement = ({ attributes, children, element }: RenderElementProps) 
   const selected = useSelected();
   const aElement = element as IAElement;
   const { href } = aElement;
-  const text = Node.string(aElement);
+  const text = getLinkText(Node.string(aElement), href);
 
   // ImgElement의 caption과 같은 이유(한글 조합 중 리렌더)로 uncontrolled input을 씁니다.
   const inputRef = useRef<HTMLInputElement>(null);
   const isComposing = useRef(false);
 
   // 문구를 비우면 URL을 문구로 저장하므로, URL과 같은 문구는 빈 입력으로 보여줍니다.
-  const toText = (value: string) => (value.trim() ? value : href);
   const toInputValue = (value: string) => (value === href ? '' : value);
 
   useEffect(() => {
     const input = inputRef.current;
-    if (input && !isComposing.current && toText(input.value) !== text) {
+    if (input && !isComposing.current && getLinkText(input.value, href) !== text) {
       input.value = toInputValue(text);
     }
   });
@@ -34,7 +34,7 @@ export const AElement = ({ attributes, children, element }: RenderElementProps) 
   if (element.type !== 'a') return null;
 
   const commitText = (value: string) => {
-    const nextText = toText(value);
+    const nextText = getLinkText(value, href);
     if (nextText === text) return;
     const path = ReactEditor.findPath(editor, element);
     const firstText = Node.string(aElement.children[0]);
