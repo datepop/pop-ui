@@ -1,4 +1,7 @@
-import { Text } from 'slate';
+import { Node, Text } from 'slate';
+
+import { getLinkText } from './getLinkText';
+import { sanitizeHref } from './sanitizeHref';
 
 import type { TEditorElement, ICustomText, IImgElement } from '../types';
 import type { Descendant } from 'slate';
@@ -86,6 +89,10 @@ const nodeToHtml = (node: Descendant, options: ISlateToHtmlOptions = {}): string
       return '<hr />';
     case 'spot':
       return `<p><strong>${element.spotName || ''}</strong><br />${element.spotAddress || ''}</p>`;
+    case 'a': {
+      const text = getLinkText(Node.string(element), element.href);
+      return `<p>${textToHtml({ text, href: sanitizeHref(element.href) })}</p>`;
+    }
     default:
       return children;
   }
@@ -121,6 +128,11 @@ const extractText = (node: Descendant): string => {
 
   if (element.type === 'hr') {
     return '---';
+  }
+
+  if (element.type === 'a') {
+    const text = getLinkText(Node.string(element), element.href);
+    return text === element.href ? text : `${text}\n${element.href}`;
   }
 
   const children =
