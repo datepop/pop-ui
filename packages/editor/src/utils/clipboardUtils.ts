@@ -32,17 +32,24 @@ export const dataUrlToBlob = (dataUrl: string): Blob => {
   return new Blob([array], { type: mimeType });
 };
 
+const escapeHtml = (value: string): string =>
+  value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+
 /**
  * 텍스트 노드를 HTML로 변환
  */
 const textToHtml = (node: ICustomText): string => {
-  let html = node.text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  let html = escapeHtml(node.text);
 
   if (node.bold) html = `<strong>${html}</strong>`;
   if (node.italic) html = `<em>${html}</em>`;
   if (node.underline) html = `<u>${html}</u>`;
   if (node.color) html = `<span style="color:${node.color}">${html}</span>`;
-  if (node.href) html = `<a href="${node.href}">${html}</a>`;
+  if (node.href) html = `<a href="${escapeHtml(node.href)}">${html}</a>`;
 
   return html;
 };

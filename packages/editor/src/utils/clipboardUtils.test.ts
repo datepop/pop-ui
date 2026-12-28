@@ -17,6 +17,18 @@ describe('copied link card', () => {
     expect(blocks).toEqual([{ type: 'p', children: [{ text: '조회수 <1.1만>', href: HREF }] }]);
   });
 
+  it.each([
+    ['link card', (href: string) => link('문구', href)],
+    [
+      'inline link',
+      (href: string): TEditorElement[] => [{ type: 'p', children: [{ text: '문구', href }] }],
+    ],
+  ])('keeps an href containing an html entity in a %s', (_, content) => {
+    const href = 'https://example.com/items/a&amp;b';
+    const { blocks } = parseHtmlToSlate(slateFragmentToHtml(content(href)));
+    expect(blocks).toEqual([{ type: 'p', children: [{ text: '문구', href }] }]);
+  });
+
   it('drops an unsafe href from html', () => {
     expect(slateFragmentToHtml(link('문구', 'javascript:alert(1)'))).toBe('<p>문구</p>');
   });
