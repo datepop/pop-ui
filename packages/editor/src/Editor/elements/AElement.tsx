@@ -1,5 +1,6 @@
 import { ColorAqua500, IconLink } from '@pop-ui/foundation';
-import { Transforms } from 'slate';
+import React, { useEffect, useRef } from 'react';
+import { Editor, Node, Transforms } from 'slate';
 import { ReactEditor, useSelected, useSlateStatic } from 'slate-react';
 
 import { DeleteButton } from './DeleteButton';
@@ -11,9 +12,50 @@ import type { RenderElementProps } from 'slate-react';
 export const AElement = ({ attributes, children, element }: RenderElementProps) => {
   const editor = useSlateStatic();
   const selected = useSelected();
+  const aElement = element as IAElement;
+  const { href } = aElement;
+  const text = Node.string(aElement);
+
+  // ImgElement의 caption과 같은 이유(한글 조합 중 리렌더)로 uncontrolled input을 씁니다.
+  const inputRef = useRef<HTMLInputElement>(null);
+  const isComposing = useRef(false);
+
+  // 문구를 비우면 URL을 문구로 저장하므로, URL과 같은 문구는 빈 입력으로 보여줍니다.
+  const toText = (value: string) => (value.trim() ? value : href);
+  const toInputValue = (value: string) => (value === href ? '' : value);
+
+  useEffect(() => {
+    const input = inputRef.current;
+    if (input && !isComposing.current && toText(input.value) !== text) {
+      input.value = toInputValue(text);
+    }
+  });
+
   if (element.type !== 'a') return null;
 
-  const aElement = element as IAElement;
+  const commitText = (value: string) => {
+    const nextText = toText(value);
+    if (nextText === text) return;
+    const path = ReactEditor.findPath(editor, element);
+    const firstText = Node.string(aElement.children[0]);
+    Editor.withoutNormalizing(editor, () => {
+      for (let index = aElement.children.length - 1; index > 0; index--) {
+        Transforms.removeNodes(editor, { at: [...path, index], voids: true });
+      }
+      const at = { path: [...path, 0], offset: 0 };
+      editor.apply({ type: 'remove_text', ...at, text: firstText });
+      editor.apply({ type: 'insert_text', ...at, text: nextText });
+    });
+  };
+
+  const handleTextChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!isComposing.current) commitText(e.target.value);
+  };
+
+  const handleCompositionEnd = (e: React.CompositionEvent<HTMLInputElement>) => {
+    isComposing.current = false;
+    commitText(e.currentTarget.value);
+  };
 
   const handleRemove = () => {
     const path = ReactEditor.findPath(editor, element);
@@ -27,7 +69,7 @@ export const AElement = ({ attributes, children, element }: RenderElementProps) 
         style={{ width: '100%', marginBottom: 'var(--editor-block-spacing)', borderRadius: '8px' }}
       >
         <a
-          href={sanitizeHref(aElement.href) ?? '#'}
+          href={sanitizeHref(href) ?? '#'}
           target="_blank"
           rel="noopener noreferrer"
           style={{ textDecoration: 'none' }}
@@ -61,17 +103,40 @@ export const AElement = ({ attributes, children, element }: RenderElementProps) 
               <IconLink size={20} color={ColorAqua500} />
             </div>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <span
+              <input
+                ref={inputRef}
+                type="text"
+                aria-label="링크 문구"
+                defaultValue={toInputValue(text)}
+                onChange={handleTextChange}
+                onCompositionStart={() => {
+                  isComposing.current = true;
+                }}
+                onCompositionEnd={handleCompositionEnd}
+                onClick={(e) => e.stopPropagation()}
+                placeholder="링크 문구를 입력해주세요."
                 style={{
+                  display: 'block',
+                  width: '100%',
+                  padding: '0',
+                  border: 'none',
+                  outline: 'none',
+                  background: 'transparent',
                   fontSize: '14px',
                   color: '#1F2937',
+                }}
+              />
+              <span
+                style={{
+                  fontSize: '12px',
+                  color: '#6B7280',
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
                   whiteSpace: 'nowrap',
                   display: 'block',
                 }}
               >
-                {aElement.href}
+                {href}
               </span>
             </div>
             <DeleteButton onClick={handleRemove} aria-label="링크 삭제" variant="inline" />

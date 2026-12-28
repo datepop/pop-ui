@@ -6,6 +6,9 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   resolve: {
     alias: {
+      '@pop-ui/editor-core': fileURLToPath(
+        new URL('./packages/editor-core/src/index.ts', import.meta.url),
+      ),
       '@pop-ui/foundation': fileURLToPath(
         new URL('./packages/foundation/src/index.ts', import.meta.url),
       ),
