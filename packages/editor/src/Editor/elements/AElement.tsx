@@ -1,8 +1,8 @@
 import { ColorAqua500, IconLink } from '@pop-ui/foundation';
-import React, { useEffect, useRef } from 'react';
 import { Editor, Node, Transforms } from 'slate';
 import { ReactEditor, useSelected, useSlateStatic } from 'slate-react';
 
+import { BlockTextInput } from './BlockTextInput';
 import { DeleteButton } from './DeleteButton';
 import { getLinkText } from '../../utils/getLinkText';
 import { sanitizeHref } from '../../utils/sanitizeHref';
@@ -16,20 +16,6 @@ export const AElement = ({ attributes, children, element }: RenderElementProps) 
   const aElement = element as IAElement;
   const { href } = aElement;
   const text = getLinkText(Node.string(aElement), href);
-
-  // ImgElement의 caption과 같은 이유(한글 조합 중 리렌더)로 uncontrolled input을 씁니다.
-  const inputRef = useRef<HTMLInputElement>(null);
-  const isComposing = useRef(false);
-
-  // 문구를 비우면 URL을 문구로 저장하므로, URL과 같은 문구는 빈 입력으로 보여줍니다.
-  const toInputValue = (value: string) => (value === href ? '' : value);
-
-  useEffect(() => {
-    const input = inputRef.current;
-    if (input && !isComposing.current && getLinkText(input.value, href) !== text) {
-      input.value = toInputValue(text);
-    }
-  });
 
   if (element.type !== 'a') return null;
 
@@ -46,15 +32,6 @@ export const AElement = ({ attributes, children, element }: RenderElementProps) 
       editor.apply({ type: 'remove_text', ...at, text: firstText });
       editor.apply({ type: 'insert_text', ...at, text: nextText });
     });
-  };
-
-  const handleTextChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!isComposing.current) commitText(e.target.value);
-  };
-
-  const handleCompositionEnd = (e: React.CompositionEvent<HTMLInputElement>) => {
-    isComposing.current = false;
-    commitText(e.currentTarget.value);
   };
 
   const handleRemove = () => {
@@ -103,28 +80,14 @@ export const AElement = ({ attributes, children, element }: RenderElementProps) 
               <IconLink size={20} color={ColorAqua500} />
             </div>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <input
-                ref={inputRef}
-                type="text"
+              {/* 문구를 비우면 URL을 문구로 저장하므로, URL과 같은 문구는 빈 입력으로 보여줍니다. */}
+              <BlockTextInput
+                value={text === href ? '' : text}
+                normalize={(value) => getLinkText(value, href)}
+                onCommit={commitText}
                 aria-label="링크 문구"
-                defaultValue={toInputValue(text)}
-                onChange={handleTextChange}
-                onCompositionStart={() => {
-                  isComposing.current = true;
-                }}
-                onCompositionEnd={handleCompositionEnd}
-                onClick={(e) => e.stopPropagation()}
                 placeholder="링크 문구를 입력해주세요."
-                style={{
-                  display: 'block',
-                  width: '100%',
-                  padding: '0',
-                  border: 'none',
-                  outline: 'none',
-                  background: 'transparent',
-                  fontSize: '14px',
-                  color: '#1F2937',
-                }}
+                style={{ fontSize: '14px', color: '#1F2937' }}
               />
               <span
                 style={{

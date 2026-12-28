@@ -1,13 +1,9 @@
-import { act, useState } from 'react';
-import { createRoot } from 'react-dom/client';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
+import { container, createInputDriver, render, renderEditor } from './elementTestUtils';
 import { BlockRenderer } from '../../BlockRenderer';
-import { Editor } from '../../index';
 
 import type { TEditorElement } from '../../types';
-import type { ReactNode } from 'react';
-import type { Root } from 'react-dom/client';
 
 const HREF = 'https://blog.naver.com/a/1';
 
@@ -16,56 +12,7 @@ const link = (...texts: string[]): TEditorElement[] => [
   { type: 'p', children: [{ text: '' }] },
 ];
 
-let container: HTMLDivElement;
-let root: Root;
-
-beforeEach(() => {
-  (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
-  container = document.createElement('div');
-  document.body.appendChild(container);
-  root = createRoot(container);
-});
-
-afterEach(() => {
-  act(() => root.unmount());
-  container.remove();
-});
-
-const render = (node: ReactNode) => act(() => root.render(node));
-
-const renderEditor = (initial: TEditorElement[]) => {
-  const saved = { current: initial };
-  const Host = () => {
-    const [value, setValue] = useState(initial);
-    return (
-      <Editor
-        value={value}
-        onChange={(next) => {
-          saved.current = next;
-          setValue(next);
-        }}
-      />
-    );
-  };
-  render(<Host />);
-  return saved;
-};
-
-const textInput = () => container.querySelector<HTMLInputElement>('input[aria-label="링크 문구"]')!;
-
-const type = async (value: string) =>
-  act(async () => {
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(
-      textInput(),
-      value,
-    );
-    textInput().dispatchEvent(new Event('input', { bubbles: true }));
-  });
-
-const compose = async (phase: 'compositionstart' | 'compositionend') =>
-  act(async () => {
-    textInput().dispatchEvent(new CompositionEvent(phase, { bubbles: true }));
-  });
+const { textInput, type, compose } = createInputDriver('input[aria-label="링크 문구"]');
 
 describe('link card text', () => {
   it('shows the saved text and saves an edited one without touching the href', async () => {
