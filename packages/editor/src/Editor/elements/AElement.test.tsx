@@ -41,6 +41,11 @@ describe('link card text', () => {
     expect(textInput().value).toBe('');
   });
 
+  it('renders the text input outside of any anchor', () => {
+    renderEditor(link('문구'));
+    expect(textInput().closest('a')).toBeNull();
+  });
+
   it('saves composed text only once the composition ends', async () => {
     const saved = renderEditor(link(HREF));
 
